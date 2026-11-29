@@ -15,7 +15,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.crypto.ring import evolve_ring as _evolve_ring
-from torus_v2.backend.db.models.user import User, UserRepository
+from backend.db.models.user import User, UserRepository
 
 
 async def apply_ring_evolution(

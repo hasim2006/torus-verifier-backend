@@ -24,7 +24,7 @@ from cryptography.exceptions import InvalidKey
 # Scalar multiplication — tinyec (pure Python secp256r1)
 from tinyec import registry as _tinyec_registry
 
-_CURVE = _tinyec_registry.get_curve("P-256")  # secp256r1 / NIST P-256
+_CURVE = _tinyec_registry.get_curve("secp256r1")  # NIST P-256
 _CRYPTOGRAPHY_CURVE = SECP256R1()
 
 CURVE_ORDER = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551

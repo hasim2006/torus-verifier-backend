@@ -24,6 +24,7 @@ Cyclic Projection Authentication System — scalable, API-only backend verifier.
 ## Quick start (local, SQLite + no Redis)
 
 ```bash
+cd torus_v2
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env          # edit if needed
@@ -37,6 +38,7 @@ Swagger UI (debug mode only): http://localhost:8000/docs
 ## Quick start (Docker — full stack)
 
 ```bash
+cd torus_v2
 docker compose up --build
 ```
 
@@ -50,42 +52,47 @@ This starts:
 ## Project Structure
 
 ```
-torus_backend/
-├── backend/
-│   ├── api/
-│   │   └── routes.py          # GET /challenge, POST /authenticate,
-│   │                          # POST /enroll, GET /health, GET /ready
-│   ├── core/
-│   │   ├── challenge.py       # Context vector generation (Redis-backed)
-│   │   ├── verifier.py        # Full verification pipeline
-│   │   ├── evolve_ring.py     # Post-auth ring evolution
-│   │   ├── replay_cache.py    # Redis-backed nonce cache
-│   │   ├── derive_params.py   # S, L, δ derivation
-│   │   └── versioning.py      # v / v-1 fallback, desync detection
-│   ├── crypto/                #  MUST match client crypto/ exactly
-│   │   ├── hash.py
-│   │   ├── ecc.py             # FIXED: scalar_mult now correct
-│   │   ├── projection.py
-│   │   └── ring.py
-│   ├── db/
-│   │   └── session.py         # Async SQLAlchemy engine + Base
-│   ├── models/
-│   │   └── user.py            # ORM + domain model + async repository
-│   ├── config.py              # Centralised config (pydantic-settings)
-│   ├── dependencies.py        # FastAPI DI factories (Redis, DB)
-│   └── main.py                # App factory, lifespan, middleware
-├── docs/
-│   ├── test_vectors.json
-│   └── openapi.yaml
-├── tests/
-│   ├── test_crypto.py
-│   ├── test_routes.py
-│   └── test_integration.py
-├── Dockerfile
-├── docker-compose.yml
-├── .env.example
-├── requirements.txt
-└── README.md
+torus-verifier-backend/
+├── .github/workflows/ci.yml   # Syntax check + pytest CI
+├── .gitignore
+├── LICENSE
+├── README.md
+└── torus_v2/
+    ├── backend/
+    │   ├── api/
+    │   │   └── routes.py          # GET /challenge, POST /authenticate,
+    │   │                          # POST /enroll, GET /health, GET /ready
+    │   ├── core/
+    │   │   ├── challenge.py       # Context vector generation (Redis-backed)
+    │   │   ├── verifier.py        # Full verification pipeline
+    │   │   ├── evolve_ring.py     # Post-auth ring evolution
+    │   │   ├── replay_cache.py    # Redis-backed nonce cache
+    │   │   ├── derive_params.py   # S, L, δ derivation
+    │   │   └── versioning.py      # v / v-1 fallback, desync detection
+    │   ├── crypto/                # MUST match client crypto/ exactly
+    │   │   ├── hash.py
+    │   │   ├── ecc.py             # secp256r1 scalar_mult via tinyec
+    │   │   ├── projection.py
+    │   │   └── ring.py
+    │   ├── db/
+    │   │   ├── session.py         # Async SQLAlchemy engine + Base
+    │   │   └── models/user.py     # ORM + domain model + async repository
+    │   ├── config.py              # Centralised config (pydantic-settings)
+    │   ├── dependencies.py        # FastAPI DI factories (Redis, DB)
+    │   └── main.py                # App factory, lifespan, middleware
+    ├── docs/
+    │   ├── test_vectors.json
+    │   └── openapi.yaml
+    ├── tests/
+    │   ├── test_crypto.py
+    │   ├── test_routes.py
+    │   └── test_integration.py
+    ├── Dockerfile
+    ├── docker-compose.yml
+    ├── .env.example
+    ├── pytest.ini
+    ├── requirements.txt
+    └── README.md
 ```
 
 ---

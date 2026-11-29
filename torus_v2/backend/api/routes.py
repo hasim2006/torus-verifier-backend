@@ -27,7 +27,7 @@ from slowapi.util import get_remote_address
 
 from backend.config import settings
 from backend.dependencies import get_redis, get_db
-from torus_v2.backend.db.models.user import User, UserRepository
+from backend.db.models.user import User, UserRepository
 from backend.core.challenge import generate_challenge
 from backend.core.verifier import verify_authentication
 from backend.core.evolve_ring import apply_ring_evolution

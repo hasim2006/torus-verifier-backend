@@ -7,7 +7,7 @@ evolves its ring before receiving the server's success ACK.
 If the version gap exceeds 1, triggers VERSION_DESYNC requiring re-enrollment.
 """
 
-from torus_v2.backend.db.models.user import User
+from backend.db.models.user import User
 
 
 class VersionDesyncError(Exception):
