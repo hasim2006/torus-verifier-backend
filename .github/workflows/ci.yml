@@ -19,12 +19,14 @@ jobs:
           python-version: '3.11'
 
       - name: Install Dependencies
+        working-directory: torus_v2
         run: |
           python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-          if [ -f torus_v2/requirements.txt ]; then pip install -r torus_v2/requirements.txt; fi
+          pip install -r requirements.txt
 
-      - name: Syntax & Structure Check
-        run: |
-          python -m compileall .
-          echo "Python syntax verified successfully."
+      - name: Syntax Check
+        run: python -m compileall .
+
+      - name: Run Pytest Suite
+        working-directory: torus_v2
+        run: pytest -v

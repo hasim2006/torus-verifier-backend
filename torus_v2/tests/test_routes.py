@@ -9,15 +9,50 @@ from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
 from httpx import AsyncClient, ASGITransport
+from backend.db.session import close_db, init_db
+from backend.dependencies import get_redis
 from backend.main import app
+
+
+class _InMemoryRedis:
+    """Minimal async Redis stub for isolated route tests."""
+
+    def __init__(self) -> None:
+        self._store: dict[str, str] = {}
+
+    async def ping(self) -> bool:
+        return True
+
+    async def exists(self, key: str) -> int:
+        return int(key in self._store)
+
+    async def get(self, key: str) -> str | None:
+        return self._store.get(key)
+
+    async def set(self, key: str, value: str, ex: int | None = None, nx: bool = False) -> bool:
+        if nx and key in self._store:
+            return False
+        self._store[key] = value
+        return True
+
+    async def setex(self, key: str, ttl: int, value: str) -> bool:
+        self._store[key] = value
+        return True
 
 
 @pytest_asyncio.fixture
 async def client():
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as ac:
-        yield ac
+    await init_db()
+    fake_redis = _InMemoryRedis()
+    app.dependency_overrides[get_redis] = lambda: fake_redis
+    try:
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as ac:
+            yield ac
+    finally:
+        app.dependency_overrides.clear()
+        await close_db()
 
 
 # ── Health / Ready ────────────────────────────────────────────────────────────

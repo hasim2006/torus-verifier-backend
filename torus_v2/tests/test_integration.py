@@ -39,7 +39,7 @@ async def test_sequential_authentications_with_evolution(client, enroll_test_use
         previous_Ps.append(P)
 
     # Ring must have evolved
-    from torus_v2.backend.db.models.user import get_user
+    from backend.db.models.user import get_user
     updated_user = get_user(user_id)
     assert updated_user.ring != initial_ring, "Ring must evolve after auth"
     assert updated_user.ring_version == 10
