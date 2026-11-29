@@ -44,7 +44,6 @@ async def generate_challenge(
         "device_id"    : device_id,
         "entropy"      : entropy,
         "ring_version" : ring_version,
-        "user_id"      : str(user_id),
     }
 
     await redis.setex(

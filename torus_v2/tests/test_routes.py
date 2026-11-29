@@ -9,6 +9,7 @@ from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
 from httpx import AsyncClient, ASGITransport
+from backend.api.routes import limiter as routes_limiter
 from backend.db.session import close_db, init_db
 from backend.dependencies import get_redis
 from backend.main import app
@@ -42,6 +43,7 @@ class _InMemoryRedis:
 
 @pytest_asyncio.fixture
 async def client():
+    routes_limiter.reset()
     await init_db()
     fake_redis = _InMemoryRedis()
     app.dependency_overrides[get_redis] = lambda: fake_redis
@@ -52,6 +54,7 @@ async def client():
             yield ac
     finally:
         app.dependency_overrides.clear()
+        routes_limiter.reset()
         await close_db()
 
 
