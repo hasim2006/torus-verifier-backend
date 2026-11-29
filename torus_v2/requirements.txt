@@ -17,7 +17,7 @@ asyncpg>=0.29.0         # production backend (PostgreSQL)
 redis>=5.0.4            # redis.asyncio replaces deprecated aioredis
 
 # ── Rate limiting ─────────────────────────────────────────────────────────────
-slowapi>=0.1.9
+slowapi>=0.1.10
 
 # ── Observability ─────────────────────────────────────────────────────────────
 structlog>=24.1.0
