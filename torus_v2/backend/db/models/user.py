@@ -1,9 +1,9 @@
 """
 User ORM model + async repository.
 
-Security requirements:
-  - `ring` and seed columns are stored AES-256 encrypted at the DB layer.
-    In production use an encrypted column type or a KMS-backed HSM.
+Security notes:
+  - Note: this schema stores `ring_json` and seed columns as Text/String for local dev & tests;
+    wrap columns with KMS-backed envelope AEAD (AES-256-GCM) before multi-tenant production deployment.
   - ring is NEVER transmitted over the wire or included in logs.
   - __repr__ deliberately omits all sensitive fields.
 """

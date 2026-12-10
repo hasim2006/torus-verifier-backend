@@ -180,17 +180,22 @@ async def authenticate(
 
 
 @router.post("/enroll", response_model=EnrollResponse, status_code=201)
+@limiter.limit(settings.enroll_rate_limit)
 async def enroll(
+    request: Request,
     body: EnrollRequest,
     db:   AsyncSession = Depends(get_db),
 ):
     """
     Register a new user with an initial ring and derivation seeds.
 
-    In production this endpoint MUST be protected by an out-of-band
-    verification step (e.g. email/OTP confirmation) before the user
-    is activated.
+    When ENROLL_API_KEY is configured, callers must supply a matching X-API-Key header.
     """
+    if settings.enroll_api_key:
+        provided_key = request.headers.get("x-api-key", "")
+        if not provided_key or not secrets.compare_digest(provided_key, settings.enroll_api_key):
+            raise HTTPException(status_code=401, detail="ENROLL_AUTH_REQUIRED")
+
     user_id = uuid4()
     repo = UserRepository(db)
     await repo.create(
@@ -227,14 +232,16 @@ async def ready(
     try:
         await redis.ping()
     except Exception as exc:
-        errors["redis"] = str(exc)
+        log.warning("readiness_check_failed", component="redis", error_type=type(exc).__name__)
+        errors["redis"] = "UNAVAILABLE"
 
     # Ping DB
     try:
         from sqlalchemy import text
         await db.execute(text("SELECT 1"))
     except Exception as exc:
-        errors["database"] = str(exc)
+        log.warning("readiness_check_failed", component="database", error_type=type(exc).__name__)
+        errors["database"] = "UNAVAILABLE"
 
     if errors:
         return JSONResponse(status_code=503, content={"status": "unavailable", "errors": errors})

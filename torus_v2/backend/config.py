@@ -39,9 +39,11 @@ class Settings(BaseSettings):
     # ── Rate Limiting ─────────────────────────────────────────────────────────
     challenge_rate_limit: str = "10/minute"
     auth_rate_limit: str = "5/minute"
+    enroll_rate_limit: str = "5/minute"
+    enroll_api_key: str = ""
 
     # ── CORS ──────────────────────────────────────────────────────────────────
-    cors_origins: list[str] = ["*"]           # Tighten in production
+    cors_origins: list[str] = ["http://localhost:3000"]
 
 
 @lru_cache

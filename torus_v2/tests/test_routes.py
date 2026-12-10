@@ -162,3 +162,25 @@ class TestAuthValidation:
         body = resp.text.lower()
         for forbidden in ["ring", "projection", "scalar", "seed", "alpha", "beta", "gamma"]:
             assert forbidden not in body, f"Forbidden term '{forbidden}' in error response"
+
+    @pytest.mark.asyncio
+    async def test_enroll_requires_api_key_when_configured(self, client, monkeypatch):
+        from backend.config import settings as app_settings
+
+        monkeypatch.setattr(app_settings, "enroll_api_key", "test-enroll-secret-key")
+        payload = {
+            "device_id": "device-test-1234",
+            "ring": [1, 2, 3, 4, 5, 6, 7, 8],
+            "alpha_hex": "a" * 64,
+            "beta_hex": "b" * 64,
+            "gamma_hex": "c" * 64,
+        }
+        unauth = await client.post("/api/v1/enroll", json=payload)
+        assert unauth.status_code == 401
+
+        auth = await client.post(
+            "/api/v1/enroll",
+            json=payload,
+            headers={"X-API-Key": "test-enroll-secret-key"},
+        )
+        assert auth.status_code == 201
