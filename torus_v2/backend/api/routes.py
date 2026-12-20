@@ -92,10 +92,10 @@ async def challenge(
     try:
         user = await repo.get(user_id)
     except KeyError:
-        raise HTTPException(status_code=404, detail="USER_NOT_FOUND")
+        raise HTTPException(status_code=403, detail="INVALID_CHALLENGE_REQUEST")
 
     if user.device_id != device_id:
-        raise HTTPException(status_code=403, detail="DEVICE_MISMATCH")
+        raise HTTPException(status_code=403, detail="INVALID_CHALLENGE_REQUEST")
 
     ctx = await generate_challenge(
         user_id=user_id,

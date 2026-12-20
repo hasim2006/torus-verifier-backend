@@ -184,3 +184,25 @@ class TestAuthValidation:
             headers={"X-API-Key": "test-enroll-secret-key"},
         )
         assert auth.status_code == 201
+
+    @pytest.mark.asyncio
+    async def test_challenge_avoids_user_enumeration(self, client):
+        """Missing user_id and wrong device_id must return identical 403 error."""
+        enroll_resp = await client.post(
+            "/api/v1/enroll",
+            json={
+                "device_id": "registered-device-1",
+                "ring": [1, 2, 3, 4, 5, 6, 7, 8],
+                "alpha_hex": "a" * 64,
+                "beta_hex": "b" * 64,
+                "gamma_hex": "c" * 64,
+            },
+        )
+        assert enroll_resp.status_code == 201
+        uid = enroll_resp.json()["user_id"]
+
+        missing = await client.get(f"/api/v1/challenge?user_id={uuid4()}&device_id=any")
+        mismatch = await client.get(f"/api/v1/challenge?user_id={uid}&device_id=wrong-device")
+        assert missing.status_code == 403
+        assert mismatch.status_code == 403
+        assert missing.json() == mismatch.json()
